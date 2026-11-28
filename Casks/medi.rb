@@ -1,6 +1,6 @@
 cask "medi" do
-  version "1.0.2"
-  sha256 "aaa5ac0e6849c763a226e95cd0ff5c7674aa668349afef62f92ab99aed0c5653"
+  version "1.0.3"
+  sha256 "a5875bf00ce1a0a0f3f7d6a72e98b365ee84acc0161829211eb7fdb0f0bda6f2"
 
   url "https://github.com/wyarniko/medi/releases/download/v#{version}/Medi.zip"
   name "Medi"
