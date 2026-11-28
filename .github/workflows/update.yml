@@ -1,0 +1,37 @@
+name: Update cask
+
+# Picks up new Medi releases. Runs on a schedule because the app repository
+# can't push here without a personal token; run it by hand for an instant bump.
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Bump to the latest Medi release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --repo wyarniko/medi --json tagName --jq .tagName)
+          version=${tag#v}
+          current=$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/medi.rb)
+          if [ "$version" = "$current" ]; then
+            echo "Already at $current"
+            exit 0
+          fi
+          gh release download "$tag" --repo wyarniko/medi --pattern Medi.zip --dir "$RUNNER_TEMP"
+          sha=$(sha256sum "$RUNNER_TEMP/Medi.zip" | cut -d' ' -f1)
+          sed -i -e "s/^  version \".*\"$/  version \"$version\"/" \
+                 -e "s/^  sha256 \".*\"$/  sha256 \"$sha\"/" Casks/medi.rb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "medi $version"
+          git push
